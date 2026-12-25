@@ -1,0 +1,21 @@
+# Test footage is third-party video; never publish it.
+footage/
+work/
+minecut-work/
+
+# Internal working notes (machine details, research on the unlicensed original).
+docs/run-record.md
+docs/mac-env.md
+docs/footage.md
+docs/research.md
+docs/design.md
+docs/implementation.md
+
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+dist/
+.DS_Store
+docs/rust-port.md
+engine/target/

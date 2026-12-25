@@ -1,0 +1,17 @@
+[package]
+name = "minecut"
+version = "0.1.0"
+edition = "2021"
+description = "Streamed block-break detector for DaVinci Resolve"
+license = "MIT"
+
+[dependencies]
+rustfft = "6.4"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "0.10"
+
+[profile.release]
+lto = "thin"
+strip = true
+codegen-units = 1

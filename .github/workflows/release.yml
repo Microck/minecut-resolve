@@ -1,0 +1,63 @@
+name: Release
+# Push a tag like v0.1.0. Notes come from docs/release-notes/<tag>.md.
+# Asset names carry no version so the installers can always use
+# releases/latest/download/minecut-resolve-<target>.{tar.gz,zip}.
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  build:
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - { os: macos-14, target: aarch64-apple-darwin }
+          - { os: macos-14, target: x86_64-apple-darwin }
+          - { os: ubuntu-latest, target: x86_64-unknown-linux-gnu }
+          - { os: windows-latest, target: x86_64-pc-windows-msvc }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - run: cargo test --manifest-path engine/Cargo.toml --locked
+        if: matrix.target != 'x86_64-apple-darwin'
+      - run: cargo build --manifest-path engine/Cargo.toml --locked --release --target ${{ matrix.target }}
+      - name: Package
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="engine/target/${{ matrix.target }}/release"
+          mkdir dist
+          cp resolve/minecut.lua dist/
+          if [[ "${{ matrix.target }}" == *windows* ]]; then
+            cp "$out/minecut.exe" dist/
+            cd dist && 7z a "../minecut-resolve-${{ matrix.target }}.zip" minecut.exe minecut.lua
+          else
+            cp "$out/minecut" dist/
+            tar -C dist -czf "minecut-resolve-${{ matrix.target }}.tar.gz" minecut minecut.lua
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: minecut-resolve-${{ matrix.target }}
+          path: minecut-resolve-*
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: assets
+          merge-multiple: true
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          gh release create "$GITHUB_REF_NAME" assets/*
+          --title "minecut $GITHUB_REF_NAME"
+          --notes-file "docs/release-notes/$GITHUB_REF_NAME.md"
+          --latest
