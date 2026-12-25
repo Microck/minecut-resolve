@@ -51,13 +51,13 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          path: assets
+          path: release-assets
           merge-multiple: true
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: >-
-          gh release create "$GITHUB_REF_NAME" assets/*
+          gh release create "$GITHUB_REF_NAME" release-assets/* assets/demo.mp4
           --title "minecut $GITHUB_REF_NAME"
           --notes-file "docs/release-notes/$GITHUB_REF_NAME.md"
           --latest
