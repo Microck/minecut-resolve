@@ -10,8 +10,6 @@
 
 </div>
 
-[Watch the demo of minecut analyzing a Minecraft clip and creating a new timeline in DaVinci Resolve Studio](assets/demo.mp4)
-
 ## Install
 
 minecut requires DaVinci Resolve Studio. The free version of Resolve blocks script windows and external scripting, so minecut cannot run there. minecut is tested end to end on DaVinci Resolve Studio 21.0.0 on macOS (Apple Silicon), including the menu entry, panel, Analyze, Create timeline, and frame-exact cut verification. The Windows and Linux installers are written, but they have not been tested on real machines yet.
@@ -75,8 +73,6 @@ $env:MINECUT_UNINSTALL=1; irm https://raw.githubusercontent.com/Microck/minecut-
 ```
 
 ## Credits
-
-The demo video uses footage from [Minecraft Beta 1.7.3 Let's Play: STRIP MINING Ep. 5](https://www.youtube.com/watch?v=kL9NUMOu5bc) by RLPC, licensed under Creative Commons Attribution.
 
 This project is inspired by [Minecut](https://github.com/Student-FastDev/Minecut) by Dawid Kot, a Premiere Pro extension. minecut for DaVinci Resolve is written from scratch and shares no code or model with the original.
 

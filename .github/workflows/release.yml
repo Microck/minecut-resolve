@@ -57,7 +57,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: >-
-          gh release create "$GITHUB_REF_NAME" release-assets/* assets/demo.mp4
+          gh release create "$GITHUB_REF_NAME" release-assets/*
           --title "minecut $GITHUB_REF_NAME"
           --notes-file "docs/release-notes/$GITHUB_REF_NAME.md"
           --latest
