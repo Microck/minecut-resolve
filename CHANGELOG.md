@@ -2,6 +2,30 @@
 
 ## [Unreleased]
 
+## [0.2.0]
+
+### Added
+
+- DaVinci Resolve Studio Workflow Integration panel (`panel/`) under **Workspace > Workflow Integrations > minecut** for Resolve Studio 19 or newer.
+- Built-in CPU vision model (`engine/model.onnx`) trained on OpenAI's public VPT contractor recordings (MIT license, Minecraft 1.16.5) plus rendered scenes drawn with current block textures. Detects broken and placed blocks from the picture alone, offline, without using audio.
+- Block stacks for 28 block names, including every ore, copper ore, and ancient debris, with **Ores only**, **Add all**, and **Skip all** controls.
+- Block icons drawn like the game's inventory. The installer downloads the textures from Mojang; they are not part of this repository.
+- Picture strip under **Breaks**, **Placements**, or **Breaks and placements** to add or skip single moments and jump Resolve's playhead to them.
+- **Break**, **Place**, and **Both** modes, a live **Sensitivity** slider with a reference waveform under **Detection**, live clip count and length readouts, and **Use timeline clip** and **Open file…** clip selection.
+- Support for variable frame rate video and long recordings with flat memory use, plus cached analysis results in `~/.minecut/work/panel/`.
+
+### Changed
+
+- Replaced the v0.1.0 loudness detector, which reported breaks that were not there on most footage, with the offline vision model inside the ~41 MB engine binary (about 3.5 seconds for 60 seconds of 60 fps video on an M-series Mac).
+- Renamed **Remove duplicates** to **Remove overlaps** and new timelines to `minecut - HHMMSS`.
+- Moved diagnostic logs to `~/.minecut/work/panel.log` and saved panel settings inside the panel.
+- Updated `install.sh` and `install.ps1` to install the Workflow Integration panel, check for DaVinci Resolve Studio 19 or newer, and remove the old v0.1.0 script when upgrading.
+
+### Removed
+
+- Old Lua script window (`resolve/minecut.lua`), audio loudness detector, source-clip markers, `minecut eval` CLI command, and `~/.minecut/minecut.json` / `~/.minecut/minecut-panel.json` config files.
+- Linux release build (Resolve has no panels on Linux).
+
 ## [0.1.0]
 
 ### Added

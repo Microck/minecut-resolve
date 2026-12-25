@@ -1,0 +1,7 @@
+{
+  "name": "minecut",
+  "version": "0.2.0",
+  "description": "Cut Minecraft recordings around the blocks you break and place",
+  "main": "main.js",
+  "license": "MIT"
+}

@@ -14,8 +14,7 @@ jobs:
       matrix:
         include:
           - { os: macos-latest, target: aarch64-apple-darwin }
-          - { os: macos-latest, target: x86_64-apple-darwin }
-          - { os: ubuntu-latest, target: x86_64-unknown-linux-gnu }
+          - { os: macos-15-intel, target: x86_64-apple-darwin }
           - { os: windows-latest, target: x86_64-pc-windows-msvc }
     runs-on: ${{ matrix.os }}
     steps:
@@ -23,22 +22,28 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.target }}
-      - run: cargo test --manifest-path engine/Cargo.toml --locked
-        if: matrix.target != 'x86_64-apple-darwin'
       - run: cargo build --manifest-path engine/Cargo.toml --locked --release --target ${{ matrix.target }}
+      - name: Get ONNX Runtime for Intel Macs
+        if: matrix.target == 'x86_64-apple-darwin'
+        run: |
+          name=onnxruntime-osx-x86_64-1.23.2
+          curl -fsSL "https://github.com/microsoft/onnxruntime/releases/download/v1.23.2/$name.tgz" | tar -xz
+          mkdir -p engine/target/x86_64-apple-darwin/release/deps
+          cp "$name/lib/libonnxruntime.1.23.2.dylib" engine/target/x86_64-apple-darwin/release/deps/libonnxruntime.dylib
+      - run: cargo test --manifest-path engine/Cargo.toml --locked --release --target ${{ matrix.target }}
       - name: Package
         shell: bash
         run: |
           set -euo pipefail
           out="engine/target/${{ matrix.target }}/release"
           mkdir dist
-          cp resolve/minecut.lua dist/
+          cp -R panel dist/
           if [[ "${{ matrix.target }}" == *windows* ]]; then
             cp "$out/minecut.exe" dist/
-            cd dist && 7z a "../minecut-resolve-${{ matrix.target }}.zip" minecut.exe minecut.lua
+            cd dist && 7z a "../minecut-resolve-${{ matrix.target }}.zip" minecut.exe panel
           else
             cp "$out/minecut" dist/
-            tar -C dist -czf "minecut-resolve-${{ matrix.target }}.tar.gz" minecut minecut.lua
+            tar -C dist -czf "minecut-resolve-${{ matrix.target }}.tar.gz" minecut panel
           fi
       - uses: actions/upload-artifact@v4
         with:

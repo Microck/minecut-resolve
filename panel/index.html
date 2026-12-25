@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:">
+<title>minecut</title>
+<link rel="stylesheet" href="panel.css">
+</head>
+<body>
+<header class="head">
+  <svg width="26" height="26" viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true"><path fill="#a06a35" d="M1 7h1v1H1zM2 6h1v1H2zM3 5h1v1H3zM4 4h1v1H4zM5 3h1v1H5z"/><path fill="#58e0dc" d="M2 1h4v1H2zM7 3h1v4H7z"/><path fill="#23a7a5" d="M6 1h1v1H6zM7 2h1v1H7zM6 2h1v1H6z"/></svg>
+  <h1>minecut</h1>
+</header>
+
+<main>
+  <section class="clip well">
+    <p id="clip-name">Looking for a clip…</p>
+    <div class="row">
+      <button class="bev" id="use-timeline">Use timeline clip</button>
+      <button class="bev" id="browse">Open file…</button>
+    </div>
+  </section>
+
+  <div class="modes" role="group" aria-label="What to cut around">
+    <button class="bev" data-mode="break" aria-pressed="true">Break</button>
+    <button class="bev" data-mode="place" aria-pressed="false">Place</button>
+    <button class="bev" data-mode="both" aria-pressed="false">Both</button>
+  </div>
+
+  <section>
+    <div class="row between">
+      <h2>Blocks</h2>
+      <div class="row" id="presets" hidden>
+        <button class="link" id="ores">Ores only</button>
+        <button class="link" id="all">Add all</button>
+        <button class="link" id="none">Skip all</button>
+      </div>
+    </div>
+    <div class="stacks" id="stacks"></div>
+    <p class="note" id="blocks-note"></p>
+  </section>
+
+  <section id="recording" hidden>
+    <h2>Detection</h2>
+    <div class="wave well"><canvas id="wave" aria-hidden="true"></canvas></div>
+    <label class="slide">Sensitivity
+      <input type="range" id="sensitivity" min="0" max="45" step="1" aria-describedby="sensitivity-count">
+      <output id="sensitivity-count"></output>
+    </label>
+  </section>
+
+  <section>
+    <h2>Clip timing</h2>
+    <div class="row">
+      <div class="field well"><label for="before">Before</label><input id="before" inputmode="decimal"><span data-unit-name></span></div>
+      <div class="field well"><label for="after">After</label><input id="after" inputmode="decimal"><span data-unit-name></span></div>
+      <button class="bev unit" id="unit"></button>
+    </div>
+    <div class="row between">
+      <label class="check"><input type="checkbox" id="dedupe">Remove overlaps</label>
+      <div class="field well every"><label for="every">Keep every</label><input id="every" inputmode="numeric"></div>
+    </div>
+  </section>
+
+  <section id="moments" hidden>
+    <div class="row between"><h2 id="moments-title"></h2><p class="note">Click to add or skip</p></div>
+    <div class="film" id="film"></div>
+  </section>
+</main>
+
+<footer>
+  <div class="stats" id="stats" hidden>
+    <span><b id="clips"></b> <span id="clips-word"></span></span>
+    <span><b id="length"></b> long</span>
+    <span><b id="overlaps"></b> <span id="overlaps-word"></span> removed</span>
+  </div>
+  <div class="xp" id="progress" role="progressbar" aria-label="Analysis" aria-valuemin="0" aria-valuemax="100" hidden><i></i></div>
+  <div class="row">
+    <button class="bev again" id="analyze">Analyze</button>
+    <button class="go" id="create" hidden></button>
+  </div>
+  <p class="note" id="status" role="status"></p>
+</footer>
+<script src="cut.js"></script>
+<script src="icons.js"></script>
+<script src="panel.js"></script>
+</body>
+</html>

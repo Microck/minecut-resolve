@@ -9,8 +9,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
-      - run: sudo apt-get update && sudo apt-get install -y ffmpeg luajit shellcheck
-      - run: cargo test --manifest-path engine/Cargo.toml --locked
-      - run: luajit tests/test_minecut.lua
-        working-directory: resolve
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg shellcheck
+      - run: cargo test --release --manifest-path engine/Cargo.toml --locked
+      - run: node --test tests/*.js
       - run: shellcheck install.sh
