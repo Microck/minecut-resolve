@@ -19,6 +19,7 @@ identity=$(security find-identity -v -p codesigning "$chain" | awk '/Developer I
 test -n "$identity"
 sign() { codesign --force --timestamp --options runtime --keychain "$chain" --sign "$identity" "$@"; }
 frameworks="$app/Contents/Frameworks"
+if [[ -d "$frameworks" ]]; then
 while IFS= read -r -d '' bin; do
   sign "$bin"
 done < <(find "$frameworks" -type f \( -name '*.dylib' -o -path '*/Helpers/*' -o -name ShipIt \) -print0)
@@ -29,6 +30,10 @@ cat > "$tmp/entitlements.plist" <<'PLIST'
 <plist version="1.0"><dict><key>com.apple.security.cs.allow-jit</key><true/></dict></plist>
 PLIST
 for bundle in "$frameworks"/*.app "$app"; do sign --entitlements "$tmp/entitlements.plist" "$bundle"; done
+else
+  for helper in "$app/Contents/Helpers/"*; do sign "$helper"; done
+  sign "$app"
+fi
 codesign --verify --deep --strict "$app"
 security delete-keychain "$chain"
 printf '%s' "$APPLE_API_KEY" > "$tmp/key.p8"

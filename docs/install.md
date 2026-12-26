@@ -1,48 +1,31 @@
 # Install minecut
 
-## Before you start
+[**download for mac**](https://github.com/Microck/minecut-resolve/releases/latest/download/minecut-mac.zip) · [**download for windows**](https://github.com/Microck/minecut-resolve/releases/latest/download/minecut-setup.exe)
 
-Install Resolve in its standard location. The installer checks for the panel host that ships with Studio. If it finds one, it installs the panel. Otherwise, it installs the desktop app and a Lua script in Resolve’s Utility menu folder.
+1. Quit Resolve and minecut.
+2. On Mac, unzip the download and open **Install minecut**. On Windows, open **minecut-setup.exe**.
+3. Click **Install**. When minecut is ready, click **Done** and reopen Resolve.
 
-The full workflow has been tested on Apple Silicon with free Resolve 21.2.2 and Studio 21, and the panel on Windows 10 with Studio 20. On Windows 11 on Arm, the installer detected free Resolve 21.2 and the desktop app exported a cut from a timeline file. Resolve could not start on the virtual GPU, so the round trip in free Resolve on Windows remains unverified. The Intel Mac app still needs end-to-end testing on Intel hardware. Linux is unsupported.
+The installer detects Free or Studio. It needs internet access to get video tools and block icons. The Mac app is signed and notarized. Windows may show an unknown publisher warning because the Windows installer is unsigned.
 
-Both editions use the same local engine, ffmpeg and ffprobe. On macOS, install [Homebrew](https://brew.sh) if you do not already have ffmpeg. On Windows, the installer uses winget if needed.
+Install DaVinci Resolve in its standard location first. The Mac installer requires macOS 13 or later and supports Apple Silicon and Intel. Windows uses the x64 build. Linux is unsupported.
 
-## Install on macOS
-
-1. Quit DaVinci Resolve if it is open.
-2. Open **Terminal**. Press **Cmd+Space**, type `Terminal`, and press **Return**.
-3. Paste this command and press **Return**:
-
-   ```sh
-   curl -fsSL https://raw.githubusercontent.com/Microck/minecut-resolve/main/install.sh | bash
-   ```
-
-4. Wait for the installer to finish. If Studio’s plugin directory requires administrator access, macOS may ask for your password.
-
-## Install on Windows
-
-Tested end to end on DaVinci Resolve Studio 20.0.0 on Windows 10.
-
-1. Quit DaVinci Resolve if it is open.
-2. Open **PowerShell**. Press the **Windows** key, type `PowerShell`, and press **Enter**. If Windows blocks writing to Resolve's plugin folder, open PowerShell as administrator instead.
-3. Paste this command and press **Enter**:
-
-   ```powershell
-   irm https://raw.githubusercontent.com/Microck/minecut-resolve/main/install.ps1 | iex
-   ```
-
-4. If winget is unavailable, install [ffmpeg](https://www.gyan.dev/ffmpeg/builds/), add it to PATH and run the command again.
+Setup downloads FFmpeg and ffprobe for minecut only, plus the block icons from Mojang. On Intel Macs it also gets ONNX Runtime. On Windows, follow the Microsoft Visual C++ installer if it appears. Studio may need permission to write to the system plugin folder.
 
 ## Open minecut
 
-Restart Resolve and put your recording on a timeline on the Edit page.
+Open a timeline on the Edit page.
 
-- **Free Resolve**. Open minecut from `~/Applications` on Mac or Start on Windows. In Resolve, choose **Workspace > Scripts > minecut**. Select blocks in the app and click **Create timeline** to send the cut back.
-- **Studio**. Choose **Workspace > Workflow Integrations > minecut**.
-- **Without the script**. Choose **Open file…** in the app and analyze the recording. Click **Create timeline**, save the OTIO file, then choose **File > Import > Timeline** in Resolve.
+- **Free**. Choose **Workspace > Scripts > minecut**. A separate window opens with the longest clip on your first video track.
+- **Studio**. Choose **Workspace > Workflow Integrations > minecut**. The panel looks under the playhead first.
 
-Run the same installer to upgrade. Quit both programs first.
+Click **Analyze**, check the blocks and click **Create timeline**. Resolve adds a new timeline and leaves the original alone.
+
+Free uses an optional login item called **minecut link**. It watches the local minecut link folder for timeline exports. To disable it, rerun setup, clear **Open minecut automatically from Scripts** and click **Install**. If you disable it, open minecut from your home Applications folder or Windows Start before choosing the Scripts menu item.
+
+If the menu script is unavailable, choose **Open file…** in the app and analyze your recording. Click **Create timeline**, save the OTIO file, then choose **File > Import > Timeline** in Resolve.
+
+To upgrade, run the latest installer. Free Resolve on Windows and native Intel Mac hardware still need end-to-end testing.
 
 ## Files and logs
 
@@ -59,19 +42,7 @@ Your panel settings (**Break**/**Place**/**Both**, **Before**, **After**, **Seco
 
 ## Uninstall
 
-On macOS, run this command in Terminal:
-
-```sh
-curl -fsSL https://raw.githubusercontent.com/Microck/minecut-resolve/main/install.sh | bash -s -- --uninstall
-```
-
-On Windows, run this command in PowerShell:
-
-```powershell
-$env:MINECUT_UNINSTALL=1; irm https://raw.githubusercontent.com/Microck/minecut-resolve/main/install.ps1 | iex
-```
-
-When removal finishes, the terminal prints `minecut removed.`.
+Quit Resolve and minecut, open the installer again and choose **Uninstall**. This removes the panel or app, the automatic launcher and local analysis cache. Your projects and recordings stay in place.
 
 ## Troubleshooting
 
@@ -85,7 +56,7 @@ Install Resolve under `/Applications/DaVinci Resolve` on macOS or `%ProgramFiles
 
 ### Windows blocks writing to the plugin folder
 
-Close PowerShell, open a new PowerShell window as administrator, and run the install command again.
+Close Resolve. Right-click **minecut-setup.exe** and choose **Run as administrator** from the same account.
 
 ### Windows says the engine does not start
 
@@ -93,7 +64,7 @@ If Windows reports a missing `MSVCP140` or `VCRUNTIME140` DLL, install or repair
 
 ### The panel says `ffmpeg is missing` or `ffprobe is missing`
 
-Run the installer again so it writes the full paths to `tools.json`. On Windows, if `ffmpeg` was just installed by `winget`, open a new PowerShell window and run the installer again.
+Check your internet connection and rerun setup to reinstall both video tools.
 
 ### The panel says `No clip found`
 

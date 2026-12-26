@@ -79,26 +79,45 @@ jobs:
             tar -czf "minecut-desktop-${{ matrix.target }}.tar.gz" -C dist minecut -C "$PWD"/builds/minecut-darwin-${{ matrix.arch }} minecut.app
             tar -C dist -czf "minecut-resolve-${{ matrix.target }}.tar.gz" minecut panel
           fi
+      - name: Build Windows installer
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: |
+          move minecut-*.zip dist\
+          call installer\build-windows.cmd || exit /b 1
+          move dist\minecut-setup.exe .
       - uses: actions/upload-artifact@v4
         with:
           name: minecut-resolve-${{ matrix.target }}
           path: |
             minecut-resolve-*
             minecut-desktop-*
+            minecut-setup.exe
   publish:
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          path: release-assets
+          path: dist
           merge-multiple: true
+      - name: Sign and notarize the universal Mac installer
+        env:
+          MACOS_CERTIFICATE: ${{ secrets.MACOS_CERTIFICATE }}
+          MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+          APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+        run: |
+          bash installer/build-mac.sh
+          cd dist
+          shasum -a 256 minecut-mac.zip minecut-setup.exe > SHA256SUMS
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: >-
-          gh release create "$GITHUB_REF_NAME" release-assets/*
+          gh release create "$GITHUB_REF_NAME" dist/minecut-mac.zip dist/minecut-setup.exe dist/SHA256SUMS
           --title "minecut $GITHUB_REF_NAME"
           --notes-file "docs/release-notes/$GITHUB_REF_NAME.md"
           --latest

@@ -10,32 +10,22 @@
 
 </div>
 
-## Install
+## install
 
-The same installer works with **DaVinci Resolve** and **Resolve Studio**. It installs a desktop app and menu script for free Resolve, or a panel for Studio.
+[**download for mac**](https://github.com/Microck/minecut-resolve/releases/latest/download/minecut-mac.zip) · [**download for windows**](https://github.com/Microck/minecut-resolve/releases/latest/download/minecut-setup.exe)
 
-Tested with free Resolve 21.2.2 and Studio 21 on Apple Silicon, and Studio 20 on Windows 10. The Windows desktop app was tested separately. The Intel build has not been tested end to end on Intel hardware.
+1. Quit Resolve and minecut.
+2. On Mac, unzip the download and open **Install minecut**. On Windows, open **minecut-setup.exe**.
+3. Click **Install**. When minecut is ready, click **Done** and reopen Resolve.
 
-On macOS, open Terminal, paste this command, and press Return:
-
-```sh
-curl -fsSL https://raw.githubusercontent.com/Microck/minecut-resolve/main/install.sh | bash
-```
-
-On Windows, open PowerShell, paste this command, and press Enter:
-
-```powershell
-irm https://raw.githubusercontent.com/Microck/minecut-resolve/main/install.ps1 | iex
-```
-
-The installer checks for `ffmpeg` and installs it with Homebrew or winget if needed. It downloads block textures from Mojang. Run the same command to upgrade, then restart Resolve.
+The installer detects Free or Studio. It needs internet access to get video tools and block icons. The Mac app is signed and notarized. Windows may show an unknown publisher warning because the Windows installer is unsigned.
 
 See the [install guide](docs/install.md) for requirements and troubleshooting.
 
-## Use
+## use
 
 1. Put your recording on a timeline and open the Edit page.
-2. **Free Resolve** users should open the minecut app, then choose **Workspace > Scripts > minecut** in Resolve. **Studio** users can choose **Workspace > Workflow Integrations > minecut**.
+2. In **Free**, choose **Workspace > Scripts > minecut**. If you turned off automatic opening, launch the minecut app first. In **Studio**, choose **Workspace > Workflow Integrations > minecut**.
 3. Check the filename. The app takes the longest clip on the first video track with media. The panel looks under the playhead first. You can also use **Open file…**. If the script is unavailable, the app saves an OTIO file when you create a timeline. Open it with **File > Import > Timeline** in Resolve.
 4. Choose **Break**, **Place**, or **Both**, then click **Analyze**.
 5. Under **Blocks**, click a block stack to add or skip it, or use **Ores only**, **Add all**, or **Skip all**.
@@ -46,7 +36,7 @@ minecut creates a new timeline named `minecut - HHMMSS` with short clips and lin
 
 Block names can be wrong, mostly with shaders, texture packs, and mods. Check the pictures before you click **Create timeline**.
 
-## Settings
+## settings
 
 | Setting | Default | Description |
 |---|---|---|
@@ -61,7 +51,7 @@ Block names can be wrong, mostly with shaders, texture packs, and mods. Check th
 
 The default cut lasts six source frames, about ten cuts per second at 60 fps. For longer clips, increase **Before** and **After**. If you have saved settings, click **Seconds** to switch to **Frames** and enter `1` and `5` to match the defaults.
 
-## How it works
+## how it works
 
 The v0.1.0 loudness detector reported breaks that were not there on most footage. Version 0.2.0 replaces it with a small vision model built for minecut.
 
@@ -75,26 +65,16 @@ On 179 held-out recordings (17,884 breaks) from players the model never saw, com
 
 Read [how minecut works](docs/how-it-works.md) for more detail, including the full block list and CLI usage.
 
-## Uninstall
+## uninstall
 
-On macOS, run this command in Terminal:
+Quit Resolve and minecut, open the installer again and choose **Uninstall**. This removes the panel or app, the automatic launcher and local analysis cache. Your projects and recordings stay in place.
 
-```sh
-curl -fsSL https://raw.githubusercontent.com/Microck/minecut-resolve/main/install.sh | bash -s -- --uninstall
-```
-
-On Windows, run this command in PowerShell:
-
-```powershell
-$env:MINECUT_UNINSTALL=1; irm https://raw.githubusercontent.com/Microck/minecut-resolve/main/install.ps1 | iex
-```
-
-## Credits
+## credits
 
 The diamond pickaxe sprite comes from Minecraft Java Edition 1.21.4 and belongs to Mojang. The MIT license covers the code.
 
 This project is inspired by [Minecut](https://github.com/Student-FastDev/Minecut) by Dawid Kot, a Premiere Pro extension. minecut for DaVinci Resolve is written from scratch and shares no code or model with the original.
 
-## License
+## license
 
 [MIT](LICENSE)

@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [0.4.0]
+
+- Install, update and remove minecut from a Mac or Windows setup window. The installer detects your edition and handles video tools automatically.
+- Open minecut directly from Workspace > Scripts in Free with the optional login item.
+- Centered the original diamond pickaxe in the app, panel and installer icons.
+
 ## [0.3.1]
 
 - New users start in Frames mode with 1 frame before each break and 5 frames starting at the break. This gives about ten cuts per second at 60 fps. Saved settings stay the same.
