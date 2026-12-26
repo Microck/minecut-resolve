@@ -52,8 +52,9 @@ type Scores = Vec<([f32; 2], [Vec<f32>; 2])>;
 fn runtime() -> ort::Result<ort::environment::Environment> {
     #[cfg(all(target_os = "macos", target_arch = "x86_64"))]
     let builder = {
-        let engine = std::env::current_exe().unwrap_or_default();
-        ort::init_from(engine.with_file_name("libonnxruntime.dylib")).map_err(|e| ort::Error::new(e.to_string()))?
+        let beside = || std::env::current_exe().unwrap_or_default().with_file_name("libonnxruntime.dylib");
+        let file = std::env::var_os("ORT_DYLIB_PATH").map_or_else(beside, Into::into);
+        ort::init_from(file).map_err(|e| ort::Error::new(e.to_string()))?
     };
     #[cfg(not(all(target_os = "macos", target_arch = "x86_64")))]
     let builder = ort::init();

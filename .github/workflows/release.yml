@@ -28,8 +28,7 @@ jobs:
         run: |
           name=onnxruntime-osx-x86_64-1.23.2
           curl -fsSL "https://github.com/microsoft/onnxruntime/releases/download/v1.23.2/$name.tgz" | tar -xz
-          mkdir -p engine/target/x86_64-apple-darwin/release/deps
-          cp "$name/lib/libonnxruntime.1.23.2.dylib" engine/target/x86_64-apple-darwin/release/deps/libonnxruntime.dylib
+          echo "ORT_DYLIB_PATH=$PWD/$name/lib/libonnxruntime.1.23.2.dylib" >> "$GITHUB_ENV"
       - run: cargo test --manifest-path engine/Cargo.toml --locked --release --target ${{ matrix.target }}
       - name: Package
         shell: bash
