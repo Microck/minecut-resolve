@@ -9,5 +9,8 @@ contextBridge.exposeInMainWorld('minecut', {
   cancel: call('cancel'),
   seek: call('seek'),
   build: call('build'),
+  // True in the desktop app, where Resolve is a separate program and cannot be steered.
+  desktop: process.argv.includes('--minecut-desktop'),
+  onTimeline: (listener) => ipcRenderer.on('minecut:timeline', () => listener()),
   onProgress: (listener) => ipcRenderer.on('minecut:progress', (_event, data) => listener(data)),
 });

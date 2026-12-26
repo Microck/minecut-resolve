@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [0.3.0]
+
+- Added a desktop app for free Resolve with clip playback and OTIO export.
+- The installer now selects the desktop app or Studio panel automatically.
+- Improved iron and gold grouping and reduced differences between Windows and Mac cuts.
+- Used the original Minecraft diamond pickaxe for the app, panel and README.
+
 ## [0.2.1]
 
 ### Fixed

@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: file:; media-src 'self' file:">
 <title>minecut</title>
 <link rel="stylesheet" href="panel.css">
 </head>
 <body>
 <header class="head">
-  <svg width="26" height="26" viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true"><path fill="#a06a35" d="M1 7h1v1H1zM2 6h1v1H2zM3 5h1v1H3zM4 4h1v1H4zM5 3h1v1H5z"/><path fill="#58e0dc" d="M2 1h4v1H2zM7 3h1v4H7z"/><path fill="#23a7a5" d="M6 1h1v1H6zM7 2h1v1H7zM6 2h1v1H6z"/></svg>
+  <img src="logo.png" width="32" height="32" alt="">
   <h1>minecut</h1>
 </header>
 
@@ -64,6 +64,7 @@
 
   <section id="moments" hidden>
     <div class="row between"><h2 id="moments-title"></h2><p class="note">Click to add or skip</p></div>
+    <video class="player" id="player" playsinline hidden></video>
     <div class="film" id="film"></div>
   </section>
 </main>

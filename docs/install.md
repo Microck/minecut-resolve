@@ -2,13 +2,11 @@
 
 ## Before you start
 
-- **DaVinci Resolve Studio 19 or newer is required.** The free version of Resolve has no Workflow Integration panels, so minecut cannot run there. To check your edition, open Resolve and choose **DaVinci Resolve > About DaVinci Resolve**. The window must say "Studio" and version 19 or newer.
-- **Platform support and testing status.**
-  - **macOS (Apple Silicon, macOS 13.4 or newer).** Tested end to end on DaVinci Resolve Studio 21.0.0.
-  - **macOS (Intel).** Tested only through Rosetta on Apple Silicon.
-  - **Windows (x86_64).** Tested end to end on DaVinci Resolve Studio 20.0.0 on Windows 10. If an install or panel step fails on Windows, open an issue with the error text.
-  - **Linux.** Not supported, because Resolve has no panels on Linux.
-- **What the installer adds.** The ~41 MB engine binary (with the offline vision model built in), the Resolve Workflow Integration panel, and `ffmpeg` (with `ffprobe`) if it is not installed yet.
+Install Resolve in its standard location. The installer checks for the panel host that ships with Studio. If it finds one, it installs the panel. Otherwise, it installs the desktop app and a Lua script in Resolve’s Utility menu folder.
+
+The full workflow has been tested on Apple Silicon with free Resolve 21.2.2 and Studio 21, and the panel on Windows 10 with Studio 20. On Windows 11 on Arm, the installer detected free Resolve 21.2 and the desktop app exported a cut from a timeline file. Resolve could not start on the virtual GPU, so the round trip in free Resolve on Windows remains unverified. The Intel Mac app still needs end-to-end testing on Intel hardware. Linux is unsupported.
+
+Both editions use the same local engine, ffmpeg and ffprobe. On macOS, install [Homebrew](https://brew.sh) if you do not already have ffmpeg. On Windows, the installer uses winget if needed.
 
 ## Install on macOS
 
@@ -20,10 +18,7 @@
    curl -fsSL https://raw.githubusercontent.com/Microck/minecut-resolve/main/install.sh | bash
    ```
 
-4. Watch the terminal output while the installer checks `ffmpeg` (installing it with [Homebrew](https://brew.sh) if missing, which can take a few minutes the first time), downloads the release archive for your Mac and the block icons (from Mojang), puts the engine binary in `~/.minecut/engine/minecut`, writes `ffmpeg` paths to `~/.minecut/tools.json`, copies `WorkflowIntegration.node` from your Resolve install, installs the panel into Resolve's `Workflow Integration Plugins` folder, and removes any old v0.1.0 script. If Resolve's plugin folder is not writable by your user, the installer asks for your Mac password once.
-5. Wait until the terminal prints `minecut is installed.`.
-6. Open DaVinci Resolve Studio and open your project.
-7. Choose **Workspace > Workflow Integrations > minecut**.
+4. Wait for the installer to finish. If Studio’s plugin directory requires administrator access, macOS may ask for your password.
 
 ## Install on Windows
 
@@ -37,22 +32,24 @@ Tested end to end on DaVinci Resolve Studio 20.0.0 on Windows 10.
    irm https://raw.githubusercontent.com/Microck/minecut-resolve/main/install.ps1 | iex
    ```
 
-4. If Windows asks to let `winget` install `ffmpeg`, confirm the prompt. If `winget` is not available, install `ffmpeg` from [gyan.dev](https://www.gyan.dev/ffmpeg/builds/), add it to `PATH`, and run the command again. The installer downloads the Windows archive, puts `minecut.exe` in `%USERPROFILE%\.minecut\engine\minecut.exe`, writes `%USERPROFILE%\.minecut\tools.json`, copies `WorkflowIntegration.node` from your Resolve install, installs the panel into Resolve's `Workflow Integration Plugins` folder, and removes any old v0.1.0 script.
-5. Wait until PowerShell prints `minecut is installed.` in green.
-6. Open DaVinci Resolve Studio and open your project.
-7. Choose **Workspace > Workflow Integrations > minecut**.
+4. If winget is unavailable, install [ffmpeg](https://www.gyan.dev/ffmpeg/builds/), add it to PATH and run the command again.
 
-## Upgrade from v0.1.0
+## Open minecut
 
-Run the same install command for your operating system. The installer updates the engine, installs the new Workflow Integration panel, and removes the old `minecut.lua` script automatically.
+Restart Resolve and put your recording on a timeline on the Edit page.
 
-Restart Resolve after upgrading, then open minecut from **Workspace > Workflow Integrations > minecut**.
+- **Free Resolve**. Open minecut from `~/Applications` on Mac or Start on Windows. In Resolve, choose **Workspace > Scripts > minecut**. Select blocks in the app and click **Create timeline** to send the cut back.
+- **Studio**. Choose **Workspace > Workflow Integrations > minecut**.
+- **Without the script**. Choose **Open file…** in the app and analyze the recording. Click **Create timeline**, save the OTIO file, then choose **File > Import > Timeline** in Resolve.
+
+Run the same installer to upgrade. Quit both programs first.
 
 ## Files and logs
 
 | File | macOS | Windows | Purpose |
 |---|---|---|---|
 | Engine binary | `~/.minecut/engine/minecut` | `%USERPROFILE%\.minecut\engine\minecut.exe` | Offline vision engine (about 41 MB). |
+| Desktop app | `~/Applications/minecut.app` | `%USERPROFILE%\.minecut\desktop\minecut.exe` | Free edition. |
 | Panel plugin | `/Library/Application Support/Blackmagic Design/DaVinci Resolve/Workflow Integration Plugins/dev.micr.minecut` | `%PROGRAMDATA%\Blackmagic Design\DaVinci Resolve\Support\Workflow Integration Plugins\dev.micr.minecut` | Resolve Workflow Integration panel. |
 | Tool paths | `~/.minecut/tools.json` | `%USERPROFILE%\.minecut\tools.json` | Absolute `ffmpeg` and `ffprobe` paths written by the installer. |
 | Analysis cache | `~/.minecut/work/panel/` | `%USERPROFILE%\.minecut\work\panel\` | Cached detection results so re-analyzing the same clip is instant. |
@@ -80,15 +77,19 @@ When removal finishes, the terminal prints `minecut removed.`.
 
 ### `minecut` is missing from Workspace > Workflow Integrations
 
-Quit DaVinci Resolve completely and open it again. Resolve loads Workflow Integration panels only when it starts. Also confirm you are running DaVinci Resolve Studio 19 or newer rather than the free version.
+Restart Resolve Studio. In free Resolve, use **Workspace > Scripts > minecut** instead.
 
-### The installer says `DaVinci Resolve is missing or too old`
+### The installer cannot find Resolve
 
-Install DaVinci Resolve Studio 19 or newer in its standard location, then run the installer again.
+Install Resolve under `/Applications/DaVinci Resolve` on macOS or `%ProgramFiles%\Blackmagic Design\DaVinci Resolve` on Windows and run the installer again.
 
 ### Windows blocks writing to the plugin folder
 
 Close PowerShell, open a new PowerShell window as administrator, and run the install command again.
+
+### Windows says the engine does not start
+
+If Windows reports a missing `MSVCP140` or `VCRUNTIME140` DLL, install or repair the [Microsoft Visual C++ Redistributable for x64](https://aka.ms/vs/17/release/vc_redist.x64.exe), then run the minecut installer again. The Windows engine uses the x64 runtime even on Windows on Arm.
 
 ### The panel says `ffmpeg is missing` or `ffprobe is missing`
 

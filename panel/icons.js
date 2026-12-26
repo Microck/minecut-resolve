@@ -1,6 +1,6 @@
 // Inventory-style pictures of each block, drawn from the game's own textures.
 // The textures belong to Mojang, so they are not in this repository: the installer
-// downloads them from Mojang into panel/icons. List new ones in icons.txt too.
+// downloads them from Mojang into ~/.minecut/icons. List new ones in icons.txt too.
 const GRASS = '#7cbd4a';
 const LEAF = '#5fa532';
 
@@ -16,6 +16,7 @@ const ICONS = {
 };
 const TINT = { short_grass: GRASS, oak_leaves: LEAF }; // grey in the files, coloured by the game
 
+const iconFolder = new URLSearchParams(location.search).get("icons");
 const textures = new Map();
 function texture(name) {
   if (!textures.has(name)) {
@@ -23,7 +24,7 @@ function texture(name) {
       const img = new Image();
       img.onload = () => done(img);
       img.onerror = () => fail(new Error(`icons/${name}.png is missing. Run the minecut installer again.`));
-      img.src = `icons/${name}.png`;
+      img.src = `${iconFolder}/${name}.png`;
     }));
   }
   return textures.get(name);

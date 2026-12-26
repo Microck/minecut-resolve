@@ -69,6 +69,8 @@ section { display: grid; gap: 8px; min-width: 0; }
 .check input { appearance: none; margin: 0; width: 20px; height: 20px; display: grid; place-items: center; background: var(--well); box-shadow: inset 2px 2px 0 var(--dark), inset -2px -2px 0 var(--rim); }
 .check input:checked::after { content: ""; width: 10px; height: 10px; background: var(--torch); }
 
+.player { position: sticky; top: 0; z-index: 1; width: 100%; aspect-ratio: 16/9; background: #000; }
+.player[hidden] { display: none; }
 .film { display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: 5px; }
 .shot { position: relative; aspect-ratio: 16/9; padding: 0; background: #000; outline-offset: -2px; content-visibility: auto; }
 .shot img { width: 100%; height: 100%; object-fit: cover; display: block; filter: brightness(1.25); }

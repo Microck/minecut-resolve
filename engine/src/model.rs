@@ -10,7 +10,7 @@ use ort::session::Session;
 use ort::value::TensorRef;
 
 static WEIGHTS: &[u8] = include_bytes!("../model.onnx");
-pub const FINGERPRINT: &str = concat!(env!("CARGO_PKG_VERSION"), "-3");
+pub const FINGERPRINT: &str = concat!(env!("CARGO_PKG_VERSION"), "-4");
 
 /// Must match KINDS in train/blocks.py.
 pub const KINDS: [&str; 28] = [
@@ -120,10 +120,13 @@ fn is_peak(scores: &Scores, at: usize, action: usize, floor: f32) -> bool {
 }
 
 pub fn run(ffmpeg: &str, file: &Path, start: f64, length: f64, floor: f32, mut found: impl FnMut(Event), mut progress: impl FnMut(f64)) -> Result<(), String> {
+    // Use the same rounding on SIMD and scalar paths. Small differences in the
+    // downscaled pixels can change which events pass the sensitivity threshold.
+    let scale_flags = "area+accurate_rnd+bitexact";
     let filter = format!(
         "[0:v:0]fps={RATE},split=2[a][b];\
-         [a]crop=trunc(ih*0.26667)*2:trunc(ih*0.26667)*2,scale={SIDE}:{SIDE}:flags=area:out_color_matrix=bt601:out_range=tv,setsar=1,format=yuv420p,pad={SIDE}:{HEIGHT}:0:0[c];\
-         [b]scale={THUMB}:{HEIGHT}:flags=area:force_original_aspect_ratio=increase:out_color_matrix=bt601:out_range=tv,crop={THUMB}:{HEIGHT},setsar=1,format=yuv420p[t];\
+         [a]crop=trunc(ih*0.26667)*2:trunc(ih*0.26667)*2,scale={SIDE}:{SIDE}:flags={scale_flags}:out_color_matrix=bt601:out_range=tv,setsar=1,format=yuv420p,pad={SIDE}:{HEIGHT}:0:0[c];\
+         [b]scale={THUMB}:{HEIGHT}:flags={scale_flags}:force_original_aspect_ratio=increase:out_color_matrix=bt601:out_range=tv,crop={THUMB}:{HEIGHT},setsar=1,format=yuv420p[t];\
          [c][t]hstack=inputs=2[v]"
     );
     let mut child = media::stream(ffmpeg, file, start, length, &["-filter_complex", &filter, "-map", "[v]", "-an", "-f", "rawvideo", "-pix_fmt", "yuv420p"])?;

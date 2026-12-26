@@ -9,14 +9,20 @@ const ALIKE: f32 = 0.86; // cosine similarity to the middle of a group
 /// Colour around the crosshair, with overall brightness divided out.
 /// `pixels` holds one or more small RGB pictures of the same block.
 pub fn look(pixels: impl Iterator<Item = [f32; 3]>) -> Vec<f32> {
-    let logs: Vec<[f32; 3]> = pixels.map(|p| p.map(|c| (c + 4.0).ln())).collect();
-    let mean = logs.iter().flatten().sum::<f32>() / (logs.len() * 3).max(1) as f32;
+    let samples: Vec<_> = pixels.map(|[r, g, b]| {
+        let chroma = r.max(g).max(b) - r.min(g).min(b);
+        ([r, g, b].map(|c| (c + 4.0).ln()), chroma)
+    }).collect();
+    let mean = samples.iter().flat_map(|(p, _)| p).sum::<f32>() / (samples.len() * 3).max(1) as f32;
+    // Keep neutral blocks visible. Scale their base weight with the light so
+    // dimming the whole picture preserves the relative weight of ore flecks.
+    let neutral_weight = (mean.exp() / 4.0).powi(2);
     let mut hist = vec![0f32; BINS.iter().product()];
-    for p in &logs {
+    for (p, chroma) in samples {
         let [r, g, b] = p.map(|c| c - mean);
         let axes = [(r - g + 0.6) / 1.5, (b - (r + g) / 2.0 + 0.9) / 1.5, ((r + g + b) / 3.0 + 1.2) / 2.4];
         let at = |i: usize| ((axes[i] * BINS[i] as f32) as isize).clamp(0, BINS[i] as isize - 1) as usize;
-        hist[(at(0) * BINS[1] + at(1)) * BINS[2] + at(2)] += 1.0;
+        hist[(at(0) * BINS[1] + at(1)) * BINS[2] + at(2)] += neutral_weight + chroma * chroma;
     }
     unit(hist.iter().map(|v| v.sqrt()).collect())
 }
@@ -73,6 +79,15 @@ mod tests {
         let wrong = [-1.5, -0.3];
         let names = agree(&[(&red, &sure), (&red, &wrong), (&grey, &wrong), (&red, &sure)]);
         assert_eq!(names, [0, 0, 1, 0]);
+    }
+
+    #[test]
+    fn ore_flecks_distinguish_blocks_with_the_same_stone_background() {
+        let ore = |fleck| look((0..100).map(|i| if i < 8 { fleck } else { [80.0; 3] }));
+        let gold = ore([250.0, 192.0, 32.0]);
+        let iron = ore([230.0, 184.0, 145.0]);
+        let names = agree(&[(&gold, &[-0.1, -3.0]), (&iron, &[-2.0, -0.2])]);
+        assert_eq!(names, [0, 1]);
     }
 
     #[test]

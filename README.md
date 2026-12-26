@@ -1,10 +1,10 @@
 <div align="center">
 
-<a href="https://github.com/Microck/minecut-resolve"><img src="assets/logo.svg" width="96" alt="minecut logo"></a>
+<a href="https://github.com/Microck/minecut-resolve"><img src="panel/logo.png" width="96" alt="minecut logo"></a>
 
 <h1>minecut for DaVinci Resolve</h1>
 
-<p>minecut finds every block you break or place in a Minecraft recording and builds a timeline of short clips around them in DaVinci Resolve Studio.</p>
+<p>minecut finds blocks you break or place in a Minecraft recording and builds a timeline of short clips around them in DaVinci Resolve.</p>
 
 <a href="https://github.com/Microck/minecut-resolve/actions/workflows/ci.yml"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/github/ci/Microck/minecut-resolve.svg?workflow=ci.yml&amp;branch=main&amp;variant=secondary&amp;size=xs&amp;logo=false&amp;mode=dark"><img src="https://shieldcn.dev/github/ci/Microck/minecut-resolve.svg?workflow=ci.yml&amp;branch=main&amp;variant=secondary&amp;size=xs&amp;logo=false&amp;mode=light" alt="CI"></picture></a> <a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/github/license/Microck/minecut-resolve.svg?variant=secondary&amp;size=xs&amp;logo=false&amp;mode=dark"><img src="https://shieldcn.dev/github/license/Microck/minecut-resolve.svg?variant=secondary&amp;size=xs&amp;logo=false&amp;mode=light" alt="license"></picture></a>
 
@@ -12,9 +12,9 @@
 
 ## Install
 
-minecut requires DaVinci Resolve Studio 19 or newer. The free version of Resolve has no panels, so minecut cannot run there.
+The same installer works with **DaVinci Resolve** and **Resolve Studio**. It installs a desktop app and menu script for free Resolve, or a panel for Studio.
 
-minecut is tested on DaVinci Resolve Studio 21.0.0 on macOS with Apple Silicon (macOS 13.4 or newer) and on DaVinci Resolve Studio 20.0.0 on Windows 10. The Intel Mac version is tested only through Rosetta on Apple Silicon. Linux is not supported, because Resolve has no panels there.
+Tested with free Resolve 21.2.2 and Studio 21 on Apple Silicon, and Studio 20 on Windows 10. The Windows desktop app was tested separately. The Intel build has not been tested end to end on Intel hardware.
 
 On macOS, open Terminal, paste this command, and press Return:
 
@@ -28,20 +28,18 @@ On Windows, open PowerShell, paste this command, and press Enter:
 irm https://raw.githubusercontent.com/Microck/minecut-resolve/main/install.ps1 | iex
 ```
 
-The installer checks for `ffmpeg` and installs it with Homebrew on macOS or `winget` on Windows if it is missing. It downloads the engine binary (about 41 MB, with the vision model built in) into `~/.minecut/engine/minecut` (Windows: `%USERPROFILE%\.minecut\engine\minecut.exe`) and installs the panel into Resolve's Workflow Integration Plugins folder. The block icons are Minecraft's own textures, which the installer downloads from Mojang.
+The installer checks for `ffmpeg` and installs it with Homebrew or winget if needed. It downloads block textures from Mojang. Run the same command to upgrade, then restart Resolve.
 
-To upgrade from v0.1.0, run the same install command. The installer removes the old script automatically. When the installer prints `minecut is installed.`, restart Resolve so the panel appears in the menu.
-
-If you run into trouble, see the [step-by-step install guide](docs/install.md).
+See the [install guide](docs/install.md) for requirements and troubleshooting.
 
 ## Use
 
-1. Open your project in DaVinci Resolve Studio and put your Minecraft recording on a timeline.
-2. Choose **Workspace > Workflow Integrations > minecut**.
-3. The panel picks the clip under the playhead, the first clip on video track 1, or the selected clip in the Media Pool. You can also click **Use timeline clip** or **Open file…** to pick a video file from your computer.
+1. Put your recording on a timeline and open the Edit page.
+2. **Free Resolve** users should open the minecut app, then choose **Workspace > Scripts > minecut** in Resolve. **Studio** users can choose **Workspace > Workflow Integrations > minecut**.
+3. Check the filename. The app takes the longest clip on the first video track with media. The panel looks under the playhead first. You can also use **Open file…**. If the script is unavailable, the app saves an OTIO file when you create a timeline. Open it with **File > Import > Timeline** in Resolve.
 4. Choose **Break**, **Place**, or **Both**, then click **Analyze**.
 5. Under **Blocks**, click a block stack to add or skip it, or use **Ores only**, **Add all**, or **Skip all**.
-6. Under **Breaks** (or **Placements**, or **Breaks and placements**), click any single picture to add or skip that moment. Clicking a picture also jumps the Resolve playhead to that frame when the source timeline is open.
+6. Under **Breaks** (or **Placements**, or **Breaks and placements**), click any single picture to add or skip that moment. The app plays that moment. The Studio panel moves the playhead when the source timeline is open.
 7. Adjust **Sensitivity** or **Clip timing** if needed, then click **Create timeline**.
 
 minecut creates a new timeline named `minecut - HHMMSS` with short clips and linked audio from your original video. Your original timeline stays untouched and nothing is re-encoded.
@@ -92,6 +90,8 @@ $env:MINECUT_UNINSTALL=1; irm https://raw.githubusercontent.com/Microck/minecut-
 ```
 
 ## Credits
+
+The diamond pickaxe sprite comes from Minecraft Java Edition 1.21.4 and belongs to Mojang. The MIT license covers the code.
 
 This project is inspired by [Minecut](https://github.com/Student-FastDev/Minecut) by Dawid Kot, a Premiere Pro extension. minecut for DaVinci Resolve is written from scratch and shares no code or model with the original.
 

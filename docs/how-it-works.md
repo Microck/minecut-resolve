@@ -2,7 +2,7 @@
 
 ## Architecture
 
-minecut has two parts:
+The two interfaces share one engine.
 
 - **The engine** (`engine/`) is a single Rust binary (about 41 MB, with the vision model and ONNX Runtime built in). It lives at `~/.minecut/engine/minecut` (Windows: `%USERPROFILE%\.minecut\engine\minecut.exe`). It uses `ffmpeg` and `ffprobe` to read the video, runs the vision model on the CPU, groups lookalike blocks, and writes a cached JSON result to `~/.minecut/work/panel/`. You can run the engine directly without Resolve:
 
@@ -13,6 +13,8 @@ minecut has two parts:
   Optional flags are `--start <seconds>`, `--end <seconds>`, `--work <dir>`, `--ffmpeg <path>`, and `--ffprobe <path>`. The engine prints one JSON object per line for `progress`, then `result` (with the path to the result JSON file) or `error`.
 
 - **The Resolve panel** (`panel/`) is a DaVinci Resolve Studio Workflow Integration panel under **Workspace > Workflow Integrations > minecut**. It reads `ffmpeg` and `ffprobe` paths from `~/.minecut/tools.json`, finds your clip in Resolve (or imports one with **Open file…**), runs the engine on that clip range, lets you pick blocks and settings, and builds a new timeline named `minecut - HHMMSS`. Logs go to `~/.minecut/work/panel.log`.
+
+- **The desktop app** (`app/`) shares the panel interface. The Lua script exports the open timeline as OpenTimelineIO in `~/.minecut/link/`. The app reads the source range, plays selected moments locally and writes the new timeline. The script imports it and exports a copy so the app can check the clip count.
 
 ## Detecting blocks
 
@@ -32,7 +34,7 @@ Every detected break or placement gets one of 28 block names:
 | **Ores and ancient debris** (10) | Coal ore, Iron ore, Gold ore, Diamond ore, Redstone ore, Lapis ore, Emerald ore, Quartz ore, Copper ore, Ancient debris |
 | **Other blocks** (18) | Stone, Dirt, Sand, Gravel, Clay, Netherrack, Obsidian, Ice, Log, Planks, Leaves, Plant, Bricks, Glass, Wool or concrete, Torch, Furniture, Other |
 
-Within one recording, blocks that look alike around the crosshair (with overall brightness divided out) vote together on one name. This keeps a dark cave or an odd angle from splitting the same block across different stacks.
+Within one recording, blocks that look alike around the crosshair (with overall brightness divided out) vote together on one name. FFmpeg uses bit-exact scaling so processor-specific rounding is less likely to change the predictions. Colored pixels carry more weight than gray ones so the stone around ore flecks is less likely to make different ores share a name.
 
 In the panel, breaks and placements are sorted into stacks by block name under **Blocks**:
 
@@ -60,13 +62,13 @@ For each included break or placement, minecut keeps **Before** and **After** foo
 - **Remove overlaps** skips a clip when its start falls before the end of the previous kept clip.
 - **Keep every** keeps every Nth remaining clip.
 
-The footer shows live counts for clips, total length, and overlaps removed. Clicking **Create timeline** builds a new timeline named `minecut - HHMMSS` from your original media with linked audio, checks that every placed clip landed on its planned source frame, and saves the project. Nothing is re-encoded, your original timeline stays untouched, and you can trim any cut in Resolve.
+The footer shows live counts for clips, total length, and overlaps removed. Clicking **Create timeline** builds a new timeline named `minecut - HHMMSS` from your original media with linked audio. The Studio panel checks source frames and saves the project. The desktop app checks the number of clips Resolve imported. Save the project in Resolve after reviewing the cut. Nothing is re-encoded, your original timeline stays untouched, and you can trim any cut in Resolve.
 
 If you analyze the same clip and range again, minecut reuses the cached result from `~/.minecut/work/panel/` instead of running the model a second time.
 
 ## Limits
 
-- DaVinci Resolve Studio 19 or newer is required because the free version has no Workflow Integration panels.
+- Free Resolve uses the desktop app. Studio uses the Workflow Integration panel.
 - macOS 13.4 or newer and Windows x86_64 are supported. There is no Linux build, because Resolve has no panels on Linux. The Intel Mac version is tested only through Rosetta.
 - Block names can be wrong on recordings with shaders, custom texture packs, or mods.
 - minecut analyzes one clip at a time.

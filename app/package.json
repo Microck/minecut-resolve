@@ -1,0 +1,8 @@
+{
+  "name": "minecut",
+  "productName": "minecut",
+  "version": "0.3.0",
+  "description": "Cut Minecraft recordings around the blocks you break and place",
+  "main": "app/main.js",
+  "license": "MIT"
+}

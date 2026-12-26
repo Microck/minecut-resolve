@@ -1,21 +1,37 @@
 name: Release
 # Push a tag like v0.1.0. Notes come from docs/release-notes/<tag>.md.
-# Asset names carry no version so the installers can always use
-# releases/latest/download/minecut-resolve-<target>.{tar.gz,zip}.
 on:
   push:
     tags: ["v*"]
 permissions:
   contents: write
 jobs:
+  # Publishing locally signed packages can create the tag itself.
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      published: ${{ steps.release.outputs.published }}
+    steps:
+      - id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tags=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[].tag_name')
+          if grep -Fxq -- "$GITHUB_REF_NAME" <<< "$tags"; then
+            echo "published=true" >> "$GITHUB_OUTPUT"
+          fi
   build:
+    needs: check
+    if: needs.check.outputs.published != 'true'
     strategy:
       fail-fast: true
       matrix:
         include:
-          - { os: macos-latest, target: aarch64-apple-darwin }
-          - { os: macos-15-intel, target: x86_64-apple-darwin }
-          - { os: windows-latest, target: x86_64-pc-windows-msvc }
+          - { os: macos-latest, platform: darwin, arch: arm64, target: aarch64-apple-darwin }
+          - { os: macos-15-intel, platform: darwin, arch: x64, target: x86_64-apple-darwin }
+          - { os: windows-latest, platform: win32, arch: x64, target: x86_64-pc-windows-msvc }
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -30,6 +46,21 @@ jobs:
           curl -fsSL "https://github.com/microsoft/onnxruntime/releases/download/v1.23.2/$name.tgz" | tar -xz
           echo "ORT_DYLIB_PATH=$PWD/$name/lib/libonnxruntime.1.23.2.dylib" >> "$GITHUB_ENV"
       - run: cargo test --manifest-path engine/Cargo.toml --locked --release --target ${{ matrix.target }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Build desktop app
+        shell: bash
+        run: bash app/package.sh ${{ matrix.platform }} ${{ matrix.arch }} builds
+      - name: Sign and notarize desktop app
+        if: runner.os == 'macOS'
+        env:
+          MACOS_CERTIFICATE: ${{ secrets.MACOS_CERTIFICATE }}
+          MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+          APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+        run: bash app/sign.sh builds/minecut-darwin-${{ matrix.arch }}/minecut.app
       - name: Package
         shell: bash
         run: |
@@ -37,17 +68,23 @@ jobs:
           out="engine/target/${{ matrix.target }}/release"
           mkdir dist
           cp -R panel dist/
-          if [[ "${{ matrix.target }}" == *windows* ]]; then
+          if [[ "$RUNNER_OS" == Windows ]]; then
             cp "$out/minecut.exe" dist/
-            cd dist && 7z a "../minecut-resolve-${{ matrix.target }}.zip" minecut.exe panel
+            mv builds/minecut-win32-x64 dist/desktop
+            cd dist
+            7z a "../minecut-desktop-${{ matrix.target }}.zip" minecut.exe desktop
+            7z a "../minecut-resolve-${{ matrix.target }}.zip" minecut.exe panel
           else
             cp "$out/minecut" dist/
+            tar -czf "minecut-desktop-${{ matrix.target }}.tar.gz" -C dist minecut -C "$PWD"/builds/minecut-darwin-${{ matrix.arch }} minecut.app
             tar -C dist -czf "minecut-resolve-${{ matrix.target }}.tar.gz" minecut panel
           fi
       - uses: actions/upload-artifact@v4
         with:
           name: minecut-resolve-${{ matrix.target }}
-          path: minecut-resolve-*
+          path: |
+            minecut-resolve-*
+            minecut-desktop-*
   publish:
     needs: build
     runs-on: ubuntu-latest

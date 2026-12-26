@@ -5,6 +5,7 @@ const settings = { mode: 'break', unit: 'seconds', before: 0.2, after: 0.5, dedu
 let clip = null; // { name, fps, start, end } from Resolve
 let found = null; // engine result
 let busy = false;
+let timelinePending = false;
 let made = false;
 const off = new Set(); // stacks switched off
 const single = new Map(); // frame -> in or out, when it differs from its stack
@@ -13,6 +14,10 @@ function load() {
   try { return JSON.parse(localStorage.getItem('minecut')) || {}; } catch { return {}; }
 }
 const save = () => localStorage.setItem('minecut', JSON.stringify(settings));
+
+const NO_CLIP = window.minecut.desktop
+  ? 'In Resolve, choose Workspace > Scripts > minecut. Or open a file.'
+  : 'No clip found. Select a clip in Resolve or open a file.';
 
 const plural = (n, one, many = `${one}s`) => (n === 1 ? one : many);
 const clock = (frames) => {
@@ -96,7 +101,7 @@ function drawFilm() {
     if (!el) {
       el = button('shot', true, '', () => {
         single.set(e.frame, !included(e));
-        ask('seek', e.frame).catch(() => {});
+        show(e);
         draw();
         el.focus({ preventScroll: true });
       });
@@ -115,6 +120,26 @@ function drawFilm() {
   $('moments').hidden = !shown.length;
   $('sensitivity-count').textContent = `${shown.length} found`;
 }
+
+// Resolve's playhead goes to the moment. The desktop app cannot move it, so it gets the
+// video file back and plays the moment here, from Before to After.
+let stopAt = 0;
+async function show(e) {
+  const moment = await ask('seek', e.frame).catch(() => null);
+  if (!moment?.file) return;
+  const player = $('player');
+  const [range] = planCut([e], { ...settings, every: 1, fps: clip.fps, start: found.start, end: found.end }).ranges;
+  if (player.getAttribute('src') !== moment.file) player.src = moment.file;
+  player.hidden = false;
+  stopAt = range.end / clip.fps;
+  player.currentTime = range.start / clip.fps;
+  player.play().catch(() => {}); // a newer click interrupts it, or the error event tells
+}
+$('player').addEventListener('timeupdate', () => { if ($('player').currentTime >= stopAt) $('player').pause(); });
+$('player').addEventListener('error', () => {
+  $('player').hidden = true;
+  status('This video cannot be played here. Use the pictures instead.');
+});
 
 function drawWave(ranges) {
   const canvas = $('wave');
@@ -143,7 +168,7 @@ function drawWave(ranges) {
 
 function draw() {
   for (const el of document.querySelectorAll('[data-mode]')) el.setAttribute('aria-pressed', el.dataset.mode === settings.mode);
-  $('clip-name').textContent = clip ? clip.name : 'No clip found. Select a clip in Resolve or open a file.';
+  $('clip-name').textContent = clip ? clip.name : NO_CLIP;
   for (const key of ['before', 'after', 'every']) if (document.activeElement !== $(key)) $(key).value = settings[key];
   for (const el of document.querySelectorAll('[data-unit-name]')) el.textContent = settings.unit === 'seconds' ? 's' : 'fr';
   $('unit').textContent = settings.unit === 'seconds' ? 'Seconds' : 'Frames';
@@ -189,6 +214,8 @@ async function choose(how) {
     clip = next;
     found = null;
     made = false;
+    $('player').hidden = true;
+    $('player').removeAttribute('src');
     status();
   } catch (error) {
     status(error.message);
@@ -218,6 +245,10 @@ async function analyze() {
     status(error.message);
   }
   busy = false;
+  if (timelinePending) {
+    timelinePending = false;
+    return choose('source');
+  }
   draw();
 }
 
@@ -233,8 +264,8 @@ async function create() {
   status('Creating timeline…');
   try {
     const result = await ask('build', plan().ranges);
-    made = true;
-    status(`Timeline created: ${result.name}`);
+    made = Boolean(result.clips);
+    status(result.message ?? `Timeline created: ${result.name}`);
   } catch (error) {
     status(error.message);
   }
@@ -279,5 +310,9 @@ $('unit').addEventListener('click', () => {
 });
 addEventListener('resize', () => found && !busy && drawWave(plan().ranges));
 window.minecut.onProgress(progress);
+window.minecut.onTimeline(() => {
+  if (busy) timelinePending = true;
+  else choose('source');
+});
 draw();
 choose('source');
