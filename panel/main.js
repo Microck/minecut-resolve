@@ -22,13 +22,13 @@ function log(...parts) {
   fs.appendFileSync(LOG, `${new Date().toISOString()} ${parts.join(' ')}\n`);
 }
 
-let resolvePromise = null;
+// Initialize and GetResolve, not their newer Promise twins, which Resolve 20.0 lacks.
+let resolve = null;
 async function getProject() {
-  if (!resolvePromise) {
-    if (!(await WorkflowIntegration.InitializePromise(PLUGIN_ID))) throw new Error('Could not connect to Resolve. Close this panel and open it again.');
-    resolvePromise = WorkflowIntegration.GetResolvePromise();
+  if (!resolve) {
+    if (!WorkflowIntegration.Initialize(PLUGIN_ID)) throw new Error('Could not connect to Resolve. Close this panel and open it again.');
+    resolve = WorkflowIntegration.GetResolve();
   }
-  const resolve = await resolvePromise;
   const manager = await resolve.GetProjectManager();
   const project = await manager.GetCurrentProject();
   if (!project) throw new Error('Open a project in Resolve first.');

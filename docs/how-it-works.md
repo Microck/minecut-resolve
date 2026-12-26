@@ -67,6 +67,6 @@ If you analyze the same clip and range again, minecut reuses the cached result f
 ## Limits
 
 - DaVinci Resolve Studio 19 or newer is required because the free version has no Workflow Integration panels.
-- macOS 13.4 or newer and Windows x86_64 are supported. There is no Linux build, because Resolve has no panels on Linux. The Windows panel has not been opened inside Resolve yet, and the Intel Mac version is tested only through Rosetta.
+- macOS 13.4 or newer and Windows x86_64 are supported. There is no Linux build, because Resolve has no panels on Linux. The Intel Mac version is tested only through Rosetta.
 - Block names can be wrong on recordings with shaders, custom texture packs, or mods.
 - minecut analyzes one clip at a time.

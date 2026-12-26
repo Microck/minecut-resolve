@@ -14,7 +14,7 @@
 
 minecut requires DaVinci Resolve Studio 19 or newer. The free version of Resolve has no panels, so minecut cannot run there.
 
-minecut is tested on DaVinci Resolve Studio 21.0.0 on macOS with Apple Silicon (macOS 13.4 or newer). On Windows, the installer and the engine are tested on Windows 10, but the panel has not been opened inside Resolve yet. The Intel Mac version is tested only through Rosetta on Apple Silicon. Linux is not supported, because Resolve has no panels there.
+minecut is tested on DaVinci Resolve Studio 21.0.0 on macOS with Apple Silicon (macOS 13.4 or newer) and on DaVinci Resolve Studio 20.0.0 on Windows 10. The Intel Mac version is tested only through Rosetta on Apple Silicon. Linux is not supported, because Resolve has no panels there.
 
 On macOS, open Terminal, paste this command, and press Return:
 

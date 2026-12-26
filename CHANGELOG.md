@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [0.2.1]
+
+### Fixed
+
+- The panel could not connect to Resolve 20 (`InitializePromise is not a function`).
+
 ## [0.2.0]
 
 ### Added

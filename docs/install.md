@@ -6,7 +6,7 @@
 - **Platform support and testing status.**
   - **macOS (Apple Silicon, macOS 13.4 or newer).** Tested end to end on DaVinci Resolve Studio 21.0.0.
   - **macOS (Intel).** Tested only through Rosetta on Apple Silicon.
-  - **Windows (x86_64).** The installer and the engine are tested on Windows 10. The panel has not been opened inside Resolve yet. If an install or panel step fails on Windows, open an issue with the error text.
+  - **Windows (x86_64).** Tested end to end on DaVinci Resolve Studio 20.0.0 on Windows 10. If an install or panel step fails on Windows, open an issue with the error text.
   - **Linux.** Not supported, because Resolve has no panels on Linux.
 - **What the installer adds.** The ~41 MB engine binary (with the offline vision model built in), the Resolve Workflow Integration panel, and `ffmpeg` (with `ffprobe`) if it is not installed yet.
 
@@ -27,7 +27,7 @@
 
 ## Install on Windows
 
-The installer and the engine are tested on Windows 10, but the panel has not been opened inside Resolve yet.
+Tested end to end on DaVinci Resolve Studio 20.0.0 on Windows 10.
 
 1. Quit DaVinci Resolve if it is open.
 2. Open **PowerShell**. Press the **Windows** key, type `PowerShell`, and press **Enter**. If Windows blocks writing to Resolve's plugin folder, open PowerShell as administrator instead.
