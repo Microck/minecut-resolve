@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.1]
+
+- New users start in Frames mode with 1 frame before each break and 5 frames starting at the break. This gives about ten cuts per second at 60 fps. Saved settings stay the same.
+
 ## [0.3.0]
 
 - Added a desktop app for free Resolve with clip playback and OTIO export.

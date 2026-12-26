@@ -68,7 +68,7 @@ function Install-Minecut {
       $Zip = Join-Path $env:MINECUT_DIST $ArchiveName
     } else {
       $Zip = Join-Path $Tmp "minecut.zip"
-      Invoke-WebRequest "https://github.com/$Repo/releases/download/v0.3.0/$ArchiveName" -OutFile $Zip -UseBasicParsing
+      Invoke-WebRequest "https://github.com/$Repo/releases/download/v0.3.1/$ArchiveName" -OutFile $Zip -UseBasicParsing
     }
     Expand-Archive $Zip -DestinationPath $Tmp
     $Resources = if ($Studio) { $Tmp } else { Join-Path $Tmp "desktop\resources\app" }

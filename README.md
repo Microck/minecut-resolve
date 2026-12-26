@@ -53,13 +53,13 @@ Block names can be wrong, mostly with shaders, texture packs, and mods. Check th
 | **Break** / **Place** / **Both** | **Break** | Choose whether to cut around broken blocks, placed blocks, or both. |
 | **Blocks** | All added | Click a stack to add or skip that block. Use **Ores only**, **Add all**, or **Skip all** to change stacks at once. |
 | **Sensitivity** | `20` | Slider from `0` to `45` under **Detection**. Higher values include more candidates; lower values keep only the surest ones. Updates immediately without analyzing again. |
-| **Before** | `0.2` s | Footage to keep before each block break or placement. |
-| **After** | `0.5` s | Footage to keep after each block break or placement. |
-| **Seconds** / **Frames** | **Seconds** | Unit for **Before** and **After**. Clicking converts the current values. |
+| **Before** | `1` frame | Footage to keep before each block break or placement. |
+| **After** | `5` frames | Footage to keep starting at the detected frame. |
+| **Seconds** / **Frames** | **Frames** | Unit for **Before** and **After**. Clicking converts the current values. |
 | **Remove overlaps** | On | Skips a clip when it overlaps the previous kept clip. |
 | **Keep every** | `1` | Keeps every Nth clip, such as every second clip when set to `2`. |
 
-For fast flash cuts, click **Seconds** to switch to **Frames**, such as `3` before and `6` after.
+The default cut lasts six source frames, about ten cuts per second at 60 fps. For longer clips, increase **Before** and **After**. If you have saved settings, click **Seconds** to switch to **Frames** and enter `1` and `5` to match the defaults.
 
 ## How it works
 

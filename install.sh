@@ -72,7 +72,7 @@ ARCHIVE="minecut-$EDITION-$TARGET.tar.gz"
 if [ -n "${MINECUT_DIST:-}" ]; then
   tar -xzf "$MINECUT_DIST/$ARCHIVE" -C "$TMP"
 else
-  curl -fsSL "https://github.com/$REPO/releases/download/v0.3.0/$ARCHIVE" | tar -xz -C "$TMP" \
+  curl -fsSL "https://github.com/$REPO/releases/download/v0.3.1/$ARCHIVE" | tar -xz -C "$TMP" \
     || fail "Download failed. Check your internet connection and try again."
 fi
 RESOURCES="$TMP"

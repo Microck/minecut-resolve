@@ -1,7 +1,7 @@
 const $ = (id) => document.getElementById(id);
 const { planCut } = window.cutRules;
 
-const settings = { mode: 'break', unit: 'seconds', before: 0.2, after: 0.5, dedupe: true, every: 1, sensitivity: 20, ...load() };
+const settings = { mode: 'break', unit: 'frames', before: 1, after: 5, dedupe: true, every: 1, sensitivity: 20, ...load() };
 let clip = null; // { name, fps, start, end } from Resolve
 let found = null; // engine result
 let busy = false;
