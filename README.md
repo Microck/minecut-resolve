@@ -12,10 +12,10 @@
 
 ## install
 
-[**download for mac**](https://github.com/Microck/minecut-resolve/releases/latest/download/minecut-mac.zip) · [**download for windows**](https://github.com/Microck/minecut-resolve/releases/latest/download/minecut-setup.exe)
+[**download for mac**](https://github.com/Microck/minecut-resolve/releases/download/v0.4.0/minecut-v0.4.0-mac.zip) · [**download for windows**](https://github.com/Microck/minecut-resolve/releases/download/v0.4.0/minecut-v0.4.0-setup.exe)
 
 1. Quit Resolve and minecut.
-2. On Mac, unzip the download and open **Install minecut**. On Windows, open **minecut-setup.exe**.
+2. On Mac, unzip the download and open **Install minecut**. On Windows, open **minecut-v0.4.0-setup.exe**.
 3. Click **Install**. When minecut is ready, click **Done** and reopen Resolve.
 
 The installer detects Free or Studio. It needs internet access to get video tools and block icons. The Mac app is signed and notarized. Windows may show an unknown publisher warning because the Windows installer is unsigned.

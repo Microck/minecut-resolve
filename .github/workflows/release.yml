@@ -109,15 +109,17 @@ jobs:
           APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
           APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
           APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
-        run: |
-          bash installer/build-mac.sh
-          cd dist
-          shasum -a 256 minecut-mac.zip minecut-setup.exe > SHA256SUMS
+        run: bash installer/build-mac.sh
       - name: Publish
+        working-directory: dist
         env:
           GH_TOKEN: ${{ github.token }}
-        run: >-
-          gh release create "$GITHUB_REF_NAME" dist/minecut-mac.zip dist/minecut-setup.exe dist/SHA256SUMS
-          --title "minecut $GITHUB_REF_NAME"
-          --notes-file "docs/release-notes/$GITHUB_REF_NAME.md"
-          --latest
+        run: |
+          prefix="minecut-$GITHUB_REF_NAME"
+          mv minecut-mac.zip "$prefix-mac.zip"
+          mv minecut-setup.exe "$prefix-setup.exe"
+          shasum -a 256 "$prefix-mac.zip" "$prefix-setup.exe" > "$prefix-SHA256SUMS"
+          gh release create "$GITHUB_REF_NAME" "$prefix-mac.zip" "$prefix-setup.exe" "$prefix-SHA256SUMS" \
+            --title "minecut $GITHUB_REF_NAME" \
+            --notes-file "../docs/release-notes/$GITHUB_REF_NAME.md" \
+            --latest
