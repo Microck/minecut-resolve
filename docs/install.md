@@ -36,7 +36,7 @@ To upgrade, run the latest installer. Free Resolve on Windows and native Intel M
 | Panel plugin | `/Library/Application Support/Blackmagic Design/DaVinci Resolve/Workflow Integration Plugins/dev.micr.minecut` | `%PROGRAMDATA%\Blackmagic Design\DaVinci Resolve\Support\Workflow Integration Plugins\dev.micr.minecut` | Resolve Workflow Integration panel. |
 | Tool paths | `~/.minecut/tools.json` | `%USERPROFILE%\.minecut\tools.json` | Absolute `ffmpeg` and `ffprobe` paths written by the installer. |
 | Analysis cache | `~/.minecut/work/panel/` | `%USERPROFILE%\.minecut\work\panel\` | Cached detection results so re-analyzing the same clip is instant. |
-| Diagnostic log | `~/.minecut/work/panel.log` | `%USERPROFILE%\.minecut\work\panel.log` | Log of panel actions and engine errors. |
+| Diagnostic log | `~/.minecut/work/panel.log` | `%USERPROFILE%\.minecut\work\panel.log` | Local log of panel actions, file paths, and engine errors. |
 
 Your panel settings (**Break**/**Place**/**Both**, **Before**, **After**, **Seconds**/**Frames**, **Remove overlaps**, **Keep every**, and **Sensitivity**) are saved automatically inside the panel.
 
@@ -80,4 +80,4 @@ Shaders, texture packs, and mods can fool block naming. Check the pictures under
 
 ### Any other error
 
-Open `~/.minecut/work/panel.log` (Windows: `%USERPROFILE%\.minecut\work\panel.log`) and paste the last lines into a [new issue](https://github.com/Microck/minecut-resolve/issues).
+Open `~/.minecut/work/panel.log` (Windows: `%USERPROFILE%\.minecut\work\panel.log`) and share a short, redacted excerpt of the relevant error lines in a [new issue](https://github.com/Microck/minecut-resolve/issues). Remove local usernames, recording paths, and unrelated log history rather than posting private paths or the full log.
